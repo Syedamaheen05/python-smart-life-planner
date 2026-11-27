@@ -542,4 +542,4 @@ The developer details come from `config/developer.json` and are shown in the mai
 * Email: maheenbukhari224@gmail.com
 * Live demo: https://syedamaheen05.github.io/python-smart-life-planner/
 
-If this project helped you, please ⭐ [star the repository](https://github.com/Syedamaheen05/python-smart-life-planner).
+If this project helped you, please ⭐ [star the repository](https://syedamaheen05.github.io/python-smart-life-planner/).
