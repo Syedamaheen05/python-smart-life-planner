@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Life Planner – Live Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏔️%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f8f5;--card:#fff;--ink:#16221b;--mut:#55665c;--g:#01411c;--g2:#e6f2ea;--line:#cfdad3;--bad:#b00020;--ok:#0a7a3b}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1713;--card:#17221c;--ink:#e8f1ec;--mut:#9db0a5;--g:#5fd08c;--g2:#1d2e25;--line:#2c4034;--bad:#ff7a8a;--ok:#5fd08c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(135deg,#01411c,#0f7a3e);color:#fff;padding:28px 20px;text-align:center}
+header h1{margin:0;font-size:2rem}header p{margin:.3rem 0 0;opacity:.9}
+.note{max-width:900px;margin:16px auto;padding:0 16px;color:var(--mut);font-size:.9rem}
+main{max-width:900px;margin:0 auto;padding:0 16px 40px}
+nav{display:flex;gap:8px;margin-bottom:12px}
+nav button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font-weight:600;cursor:pointer}
+nav button.on{background:#01411c;color:#fff;border-color:#01411c}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mut);gap:4px}
+input,select{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:1rem;width:100%}
+.go{margin-top:14px;padding:10px 18px;background:#01411c;color:#fff;border:0;border-radius:8px;font-weight:600;cursor:pointer}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:12px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:.92rem}
+th{background:var(--g2);color:var(--g)}td.r{text-align:right}tr.tot td{font-weight:700;background:var(--g2)}
+.st{font-weight:700;margin:12px 0 4px}.bad{color:var(--bad)}.ok{color:var(--ok)}
+h3{color:var(--g);margin:16px 0 4px}ul{margin:4px 0;padding-left:20px}
+td input{padding:5px;max-width:120px}footer{text-align:center;color:var(--mut);font-size:.85rem;padding:20px}
+a{color:var(--g)}
+</style>
+</head>
+<body>
+<header><h1>Smart Life Planner</h1><p>Pakistan Trip Planner &amp; Monthly Budget Manager – live preview</p></header>
+<p class="note">This page is a browser preview that mirrors the calculation logic of the Python application. The real app is a command-line program with saved data, PDF reports and a pytest suite. All prices are rough estimates, not guaranteed market prices.</p>
+<main>
+<nav><button id="b1" class="on">Trip Planner</button><button id="b2">Budget Manager</button></nav>
+<section id="trip" class="card"></section>
+<section id="bud" class="card" hidden></section>
+</main>
+<footer>Author: Syyeda Maheen Bukhari · <a href="https://github.com/Syedamaheen05/python-smart-life-planner">View source on GitHub</a></footer>
+<script>
+const D=[{"n":"Murree","cap":4,"costs":{"Budget":[2500,6000,2000,800,500],"Standard":[3250,10800,3000,1100,700],"Premium":[4500,21000,5000,1750,1100]},"tr":["Bus","Private Car"],"ac":["Guest House","Hotel","Resort"]},{"n":"Nathiagali","cap":4,"costs":{"Budget":[3000,6500,2000,800,500],"Standard":[3900,11700,3000,1100,700]},"tr":["Bus","Private Car"],"ac":["Guest House","Hotel"]},{"n":"Swat","cap":3,"costs":{"Budget":[5500,7000,2200,1000,600],"Standard":[7150,12600,3300,1400,850],"Premium":[9900,24500,5500,2200,1300]},"tr":["Bus","Private Car"],"ac":["Guest House","Hotel","Resort"]},{"n":"Kalam","cap":3,"costs":{"Budget":[6500,7500,2300,1200,700],"Standard":[8450,13500,3450,1700,1000],"Premium":[11700,26200,5750,2650,1550]},"tr":["Bus","Private Car"],"ac":["Guest House","Hotel","Resort"]},{"n":"Hunza","cap":3,"costs":{"Budget":[12000,8000,2500,1500,800],"Standard":[15600,14400,3750,2100,1100],"Premium":[21600,28000,6250,3300,1750]},"tr":["Bus","Private Car","Flight"],"ac":["Guest House","Hotel","Resort"]},{"n":"Skardu","cap":3,"costs":{"Budget":[13000,9000,2600,1800,800],"Standard":[16900,16200,3900,2500,1100],"Premium":[23400,31500,6500,3950,1750]},"tr":["Bus","Private Car","Flight"],"ac":["Guest House","Hotel","Resort"]},{"n":"Naran","cap":4,"costs":{"Budget":[7000,7500,2300,1200,700],"Standard":[9100,13500,3450,1700,1000],"Premium":[12600,26200,5750,2650,1550]},"tr":["Bus","Private Car"],"ac":["Guest House","Hotel","Resort"]},{"n":"Lahore","cap":3,"costs":{"Budget":[3500,6000,2000,1000,500],"Standard":[4550,10800,3000,1400,700],"Premium":[6300,21000,5000,2200,1100]},"tr":["Bus","Private Car","Flight"],"ac":["Guest House","Hotel","Resort"]},{"n":"Islamabad","cap":3,"costs":{"Budget":[1500,6500,2200,800,500],"Standard":[1950,11700,3300,1100,700],"Premium":[2700,22800,5500,1750,1100]},"tr":["Bus","Private Car","Flight"],"ac":["Guest House","Hotel","Resort"]}];
+const CITY={Islamabad:100,Rawalpindi:100,Lahore:115,Peshawar:90,Faisalabad:125,Multan:150,Quetta:200,Karachi:220};
+const TR={Bus:90,"Private Car":130,Flight:220},AC={"Guest House":80,Hotel:100,Resort:140};
+// whole-rupee percentage, same rounding rules as the Python calculator
+const pct=(a,p,up)=>up?Math.ceil(a*p/100):Math.floor((a*p+50)/100);
+function cost(d,r){
+  const c=d.costs[r.cat];
+  if(!c||!d.tr.includes(r.tr)||!d.ac.includes(r.ac))return null;
+  const cp=r.city.toLowerCase()===d.n.toLowerCase()?10:CITY[r.city];
+  const t=pct(pct(c[0],cp),TR[r.tr])*r.n,rooms=Math.ceil(r.n/d.cap);
+  const acc=pct(c[1],AC[r.ac])*rooms*r.nights,pd=r.n*r.days;
+  const food=c[2]*pd,act=c[3]*pd,misc=c[4]*pd,sub=t+acc+food+act+misc,em=pct(sub,10,true),total=sub+em;
+  return{t,rooms,acc,food,act,misc,sub,em,total,pp:Math.ceil(total/r.n)};
+}
+const total=r=>{const d=D.find(x=>x.n===r.dest),c=d&&cost(d,r);return c?c.total:null};
+const wr=(r,o)=>Object.assign({},r,o);
+const check=(t,b)=>{const x=b-t;return x>0?["Within Budget",x]:x==0?["Exactly Within Budget",0]:["Over Budget",x]};
+function alts(r){
+  const o={maxN:null,dur:null};
+  for(let n=r.n;n>=1;n--){const t=total(wr(r,{n}));if(t!=null&&t<=r.budget){o.maxN=n;break}}
+  const gap=r.days-r.nights;
+  for(let dd=r.days;dd>=1;dd--){const nn=Math.max(0,dd-gap),t=total(wr(r,{days:dd,nights:nn}));if(t!=null&&t<=r.budget){o.dur=[dd,nn];break}}
+  o.dests=D.filter(d=>d.n!==r.dest).map(d=>({n:d.n,t:total(wr(r,{dest:d.n}))})).filter(x=>x.t!=null&&x.t<=r.budget).sort((a,b)=>a.t-b.t);
+  return o;
+}
+//--DOM--
+const $=id=>document.getElementById(id),fmt=n=>(n<0?"-":"")+"PKR "+Math.abs(n).toLocaleString("en-US");
+const opt=(a,s)=>a.map(x=>`<option${x===s?" selected":""}>${x}</option>`).join("");
+$("trip").innerHTML=`<div class="grid">
+<label>Budget (PKR)<input id="bud1" type="number" value="50000"></label>
+<label>Travellers<input id="trv" type="number" value="2"></label>
+<label>Departure city<select id="city">${opt(Object.keys(CITY),"Lahore")}</select></label>
+<label>Days<input id="days" type="number" value="4"></label>
+<label>Nights<input id="nights" type="number" value="3"></label>
+<label>Destination<select id="dest">${opt(D.map(d=>d.n),"Hunza")}</select></label>
+<label>Travel category<select id="cat"></select></label>
+<label>Transport<select id="tr"></select></label>
+<label>Accommodation<select id="ac"></select></label></div>
+<button class="go" id="go">Calculate trip</button><div id="out"></div>`;
+function sync(){
+  const d=D.find(x=>x.n===$("dest").value);
+  const set=(id,list,def)=>{const old=$(id).value;$(id).innerHTML=opt(list,list.includes(old)?old:def)};
+  set("cat",Object.keys(d.costs),"Standard");set("tr",d.tr,"Bus");set("ac",d.ac,"Hotel");
+}
+function num(s,l,lo,hi){
+  s=String(s).trim();
+  if(!/^-?\d+$/.test(s))throw l+" must be a whole number.";
+  const x=+s;
+  if(x<lo)throw l+(lo?" must be at least "+lo+".":" cannot be negative.");
+  if(x>hi)throw l+" cannot be more than "+hi.toLocaleString("en-US")+".";
+  return x;
+}
+function readReq(){
+  const v=id=>$(id).value,days=num(v("days"),"Days",1,30),nights=num(v("nights"),"Nights",0,30);
+  if(nights>days)throw "Nights ("+nights+") cannot be greater than days ("+days+").";
+  return{budget:num(v("bud1"),"Budget",1,1e9),n:num(v("trv"),"Travellers",1,50),days,nights,city:v("city"),cat:v("cat"),tr:v("tr"),ac:v("ac"),dest:v("dest")};
+}
+function run(){
+  const o=$("out");
+  try{
+    const r=readReq(),c=cost(D.find(x=>x.n===r.dest),r),[st,df]=check(c.total,r.budget);
+    const row=(a,b,cl)=>`<tr${cl?` class="${cl}"`:""}><td>${a}</td><td class="r">${fmt(b)}</td></tr>`;
+    let h=`<div class="scroll"><table><tr><th>Item</th><th class="r">Amount</th></tr>${row("Transportation",c.t)}${row("Accommodation ("+c.rooms+" room(s))",c.acc)}${row("Food",c.food)}${row("Activities",c.act)}${row("Miscellaneous",c.misc)}${row("Subtotal",c.sub)}${row("Emergency allowance (10%)",c.em)}${row("Total estimated cost",c.total,"tot")}${row("Cost per person",c.pp)}${row("Available budget",r.budget)}</table></div>
+    <p class="st ${df<0?"bad":"ok"}">${st}: ${df<0?"short by "+fmt(-df):fmt(df)+" remaining"}</p>`;
+    if(df<0){
+      const a=alts(r);
+      h+=`<h3>Calculated alternatives</h3><ul><li>Increase budget to ${fmt(c.total)} (extra ${fmt(-df)})</li>
+      <li>${a.maxN?"Travel with at most "+a.maxN+" traveller(s)":"The budget is not enough for even one traveller"}</li>
+      <li>${a.dur?"Shorten the trip to "+a.dur[0]+" day(s) and "+a.dur[1]+" night(s)":"Even a 1-day trip is unaffordable here"}</li>
+      <li>${a.dests.length?"Affordable destinations with the same settings: "+a.dests.map(x=>x.n+" ("+fmt(x.t)+")").join(", "):"No other destination fits the budget with these settings"}</li></ul>`;
+    }
+    o.innerHTML=h;
+  }catch(e){o.innerHTML=`<p class="st bad">${e}</p>`}
+}
+$("dest").onchange=()=>{sync();run()};$("go").onclick=run;sync();run();
+
+const SAV=["Emergency Savings","Investments & Savings"];
+const TYPES={"Home & Kitchen":[["Grocery",20000,25000],["Electricity",10000,8000],["Gas",5000,4000],["Water",2000,2000],["Internet",2000,2000],["Rent",0,0],["Kitchen Supplies",0,0],["Medical Expenses",3000,0],["Transportation",5000,6000],["Emergency Savings",5000,5000],["Other Expenses",0,0]],
+"Personal Finance":[["Cosmetics & Personal Care",3000,2500],["Fitness & Gym",4000,4000],["Health & Medical",5000,3000],["Shopping",8000,12000],["Clothing",6000,5000],["Food & Restaurants",10000,9000],["Transportation",5000,5500],["Education",7000,7000],["Entertainment",4000,3000],["Investments & Savings",8000,8000],["Other Expenses",0,0]]};
+let rows=[];
+$("bud").innerHTML=`<div class="grid"><label>Budget type<select id="typ">${opt(Object.keys(TYPES),"Home & Kitchen")}</select></label>
+<label>Total monthly amount (PKR)<input id="mtot" type="number" min="1" value="60000"></label></div>
+<div class="scroll"><table id="bt"></table></div><div id="sum"></div>`;
+function load(){
+  rows=TYPES[$("typ").value].map(x=>x.slice());
+  $("bt").innerHTML="<tr><th>Category</th><th>Planned</th><th>Actual</th><th>Difference</th><th>Status</th></tr>"+rows.map((r,i)=>`<tr><td>${r[0]}</td><td><input type="number" min="0" data-i="${i}" data-k="1" value="${r[1]}"></td><td><input type="number" min="0" data-i="${i}" data-k="2" value="${r[2]}"></td><td id="d${i}"></td><td id="s${i}"></td></tr>`).join("");
+  sum();
+}
+function sum(){
+  const tot=Math.round(+$("mtot").value);
+  if(!(tot>0)){$("sum").innerHTML='<p class="st bad">Monthly amount must be greater than zero.</p>';return}
+  let P=0,A=0,sv=0,over=[];
+  rows.forEach((r,i)=>{
+    P+=r[1];A+=r[2];
+    const isS=SAV.includes(r[0]),st=isS?(r[2]>0?"Saved":"OK"):(r[2]>r[1]?"Overspent":"OK");
+    if(isS)sv+=r[2];
+    if(st=="Overspent")over.push(r[0]+" (+"+fmt(r[2]-r[1])+")");
+    $("d"+i).textContent=fmt(r[1]-r[2]);$("s"+i).textContent=st;$("s"+i).className=st=="Overspent"?"bad":"";
+  });
+  const rem=tot-A,save=Math.max(0,rem)+sv,row=(a,b)=>`<tr><td>${a}</td><td class="r">${b}</td></tr>`;
+  $("sum").innerHTML=`<div class="scroll"><table>${row("Total planned",fmt(P))}${row("Total actual",fmt(A))}${row("Remaining balance",fmt(rem))}${row("Unallocated",fmt(tot-P))}${row("Savings",fmt(save)+" ("+(save*100/tot).toFixed(1)+"%)")}</table></div>
+  <p class="st ${over.length||A>tot?"bad":"ok"}">${over.length?"Overspent categories: "+over.join(", "):"No category is overspent."}${A>tot?" Total spending is higher than the monthly amount.":""}${P>tot?" Planned amounts exceed the monthly amount.":""}</p>`;
+}
+$("typ").onchange=load;$("mtot").oninput=sum;
+$("bt").addEventListener("input",e=>{const t=e.target;rows[t.dataset.i][t.dataset.k]=Math.max(0,Math.round(+t.value||0));sum()});
+load();
+$("b1").onclick=()=>{$("trip").hidden=false;$("bud").hidden=true;$("b1").className="on";$("b2").className=""};
+$("b2").onclick=()=>{$("trip").hidden=true;$("bud").hidden=false;$("b2").className="on";$("b1").className=""};
+</script>
+</body>
+</html>
