@@ -24,7 +24,15 @@
 > ⭐ **If you like this project, please give it a star on GitHub!** It helps others find it.
 > [**Star this repository**](https://github.com/Syedamaheen05/python-smart-life-planner) · [**Try the live demo**](https://syedamaheen05.github.io/python-smart-life-planner/)
 
-> **About the live demo:** the demo is a browser preview that mirrors the calculation logic of the Python application (trip costs, feasibility, alternatives and the monthly budget summary). The real application is a command-line program with saved data, PDF reports and a pytest suite.
+### Run the HTML preview
+
+Open `docs/index.html` in a modern desktop browser. Keep the entire `docs/` folder together when moving it or publishing it through GitHub Pages.
+
+- **Trip Planner** updates the cost breakdown and day-wise itinerary as you edit. Use the destination type filter and open **Browse and compare destinations** to compare costs. Review a ranked alternative or your own draft, then choose **Confirm & save**. **Cancel changes** restores the last confirmed plan. **Download confirmed PDF** uses that saved plan.
+- **Budget Manager** lets you create and reopen monthly budgets, manage categories and planned amounts, and add, edit, delete or filter dated expense records. Confirm the budget to enable its PDF download. Changes require a new confirmation.
+- **Reports** lists the PDFs generated in the browser and lets you download them again. The preview stores records and report snapshots in the current browser, separately from the Python app's JSON files.
+
+The preview downloads PDFs with the bundled MIT-licensed pdf-lib. The command-line application creates PDFs with ReportLab. After changing the destinations, developer details or shared constants, run `python docs/update_preview_data.py` to refresh the static preview data.
 
 A menu-driven **Python** application (Python 3.10+) that helps a user plan trips inside Pakistan and manage a monthly budget. Both modules calculate real costs, validate every input, save their data to JSON files and create PDF reports with `reportlab`. The project is tested with `pytest`.
 
