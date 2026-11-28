@@ -7,7 +7,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from utils.calculations import formatPkr
 from utils.errors import PDFGenerationError, ValidationError
@@ -178,11 +178,12 @@ class PDFReportGenerator:
 
         story.append(Paragraph("Day-wise Itinerary", self.styles["heading"]))
         for dayEntry in summary["itinerary"]:
-            story.append(Paragraph(
-                f"<b>Day {dayEntry['day']}: {escape(dayEntry['title'])}</b>", self.styles["body"]))
+            dayStory = [Paragraph(
+                f"<b>Day {dayEntry['day']}: {escape(dayEntry['title'])}</b>", self.styles["body"])]
             for itemText in dayEntry["items"]:
-                story.append(Paragraph(f"- {escape(itemText)}", self.styles["body"]))
-            story.append(Spacer(1, 4))
+                dayStory.append(Paragraph(f"- {escape(itemText)}", self.styles["body"]))
+            dayStory.append(Spacer(1, 4))
+            story.append(KeepTogether(dayStory))
 
         story.append(Spacer(1, 8))
         story.append(Paragraph(
