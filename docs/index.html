@@ -47,154 +47,49 @@ th{color:var(--g);font-size:.78rem;letter-spacing:.06em}td.r,th.r{text-align:rig
 h3{margin:20px 0 0;color:var(--g);font-size:1rem}.hint{background:var(--warnbg);color:var(--warn);padding:12px 14px;border-radius:12px;font-weight:600}
 .bad{color:var(--bad)}.ok{color:var(--ok)}.scroll{overflow-x:auto}td input{width:110px;margin:0;padding:5px 8px}
 footer{text-align:center;color:var(--mut);font-size:.85rem;padding:26px 18px}a{color:var(--g)}
+.tabs{display:flex;flex-wrap:wrap;width:fit-content}.tabs button{padding-inline:14px}
+.layout{grid-template-columns:minmax(250px,310px) minmax(0,1fr)}
+@media(max-width:780px){.layout{grid-template-columns:minmax(0,1fr)}.tabs button{padding-inline:9px}}
+.stack{display:grid;gap:16px}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.actions .ghost,td .ghost{margin-left:0}.ghost{padding:7px 10px}.ghost:hover{border-color:var(--g)}
+.primary{border:1px solid #01411c;background:#01411c;color:#fff;border-radius:8px;padding:8px 12px;font:inherit;font-size:.88rem;font-weight:650;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,summary:focus-visible{outline:2px solid #0f7a3e;outline-offset:2px}
+.head{flex-wrap:wrap}.head h2,.head h3{margin:0}.card>h2{margin-top:0;font-size:1.15rem;color:var(--g)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:0 12px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:650;color:var(--g)}
+.itinerary{padding-left:24px}.itinerary>li{margin-top:8px}.itinerary ul{padding-left:20px}
+.status{margin:8px 0 0;color:var(--mut);font-size:.9rem}.status:empty{display:none}
+td{overflow-wrap:anywhere}.form-area{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.scroll{max-width:100%}.scroll table{margin-bottom:2px}.narrow{max-width:340px}
 </style>
 </head>
 <body>
 <header class="hero">
 <svg viewBox="0 0 560 200" aria-hidden="true"><circle cx="420" cy="50" r="26" fill="#ffd166" opacity=".9"/><path d="M120 200 L260 60 L330 130 L400 50 L560 200Z" fill="#fff" opacity=".16"/><path d="M230 200 L380 90 L460 150 L560 80 V200Z" fill="#fff" opacity=".12"/></svg>
 <div class="wrap">
-<p class="eyebrow">LIVE PREVIEW</p>
 <h1>Smart Life Planner</h1>
 <p class="sub">Pakistan Trip Planner &amp; Monthly Budget Manager</p>
-<div class="pills"><span>Python</span><span>OOP</span><span>JSON storage</span><span>PDF reports</span><span>339 tests</span></div>
 <a class="btn" href="https://github.com/Syedamaheen05/python-smart-life-planner">View source on GitHub</a>
 </div>
 </header>
 <main class="wrap">
-<p class="note">This page is a browser preview that mirrors the calculation logic of the Python application. The real app is a command-line program with saved data, PDF reports and a pytest suite. All prices are rough estimates, not guaranteed market prices.</p>
-<div class="tabs"><button id="b1" class="on">Trip Planner</button><button id="b2">Budget Manager</button></div>
+<p class="note">Confirmed trips, budgets and report history are saved in this browser. Trip prices are planning estimates.</p><p id="storage-warning" class="hint" role="alert" hidden></p>
+<nav class="tabs" aria-label="Planner sections">
+<button data-panel="trip" class="on" aria-pressed="true">Trip Planner</button>
+<button data-panel="bud" aria-pressed="false">Budget Manager</button>
+<button data-panel="history" aria-pressed="false">Reports</button>
+</nav>
 <section id="trip"></section>
 <section id="bud" hidden></section>
+<section id="history" hidden></section>
 </main>
-<footer>Author: Syyeda Maheen Bukhari · <a href="https://github.com/Syedamaheen05">@Syedamaheen05</a></footer>
-<script>
-const D=[{"n":"Murree","cap":4,"costs":{"Budget":[2500,6000,2000,800,500],"Standard":[3250,10800,3000,1100,700],"Premium":[4500,21000,5000,1750,1100]},"tr":["Bus","Private Car"],"ac":["Guest House","Hotel","Resort"]},{"n":"Nathiagali","cap":4,"costs":{"Budget":[3000,6500,2000,800,500],"Standard":[3900,11700,3000,1100,700]},"tr":["Bus","Private Car"],"ac":["Guest House","Hotel"]},{"n":"Swat","cap":3,"costs":{"Budget":[5500,7000,2200,1000,600],"Standard":[7150,12600,3300,1400,850],"Premium":[9900,24500,5500,2200,1300]},"tr":["Bus","Private Car"],"ac":["Guest House","Hotel","Resort"]},{"n":"Kalam","cap":3,"costs":{"Budget":[6500,7500,2300,1200,700],"Standard":[8450,13500,3450,1700,1000],"Premium":[11700,26200,5750,2650,1550]},"tr":["Bus","Private Car"],"ac":["Guest House","Hotel","Resort"]},{"n":"Hunza","cap":3,"costs":{"Budget":[12000,8000,2500,1500,800],"Standard":[15600,14400,3750,2100,1100],"Premium":[21600,28000,6250,3300,1750]},"tr":["Bus","Private Car","Flight"],"ac":["Guest House","Hotel","Resort"]},{"n":"Skardu","cap":3,"costs":{"Budget":[13000,9000,2600,1800,800],"Standard":[16900,16200,3900,2500,1100],"Premium":[23400,31500,6500,3950,1750]},"tr":["Bus","Private Car","Flight"],"ac":["Guest House","Hotel","Resort"]},{"n":"Naran","cap":4,"costs":{"Budget":[7000,7500,2300,1200,700],"Standard":[9100,13500,3450,1700,1000],"Premium":[12600,26200,5750,2650,1550]},"tr":["Bus","Private Car"],"ac":["Guest House","Hotel","Resort"]},{"n":"Lahore","cap":3,"costs":{"Budget":[3500,6000,2000,1000,500],"Standard":[4550,10800,3000,1400,700],"Premium":[6300,21000,5000,2200,1100]},"tr":["Bus","Private Car","Flight"],"ac":["Guest House","Hotel","Resort"]},{"n":"Islamabad","cap":3,"costs":{"Budget":[1500,6500,2200,800,500],"Standard":[1950,11700,3300,1100,700],"Premium":[2700,22800,5500,1750,1100]},"tr":["Bus","Private Car","Flight"],"ac":["Guest House","Hotel","Resort"]}];
-const CITY={Islamabad:100,Rawalpindi:100,Lahore:115,Peshawar:90,Faisalabad:125,Multan:150,Quetta:200,Karachi:220};
-const TR={Bus:90,"Private Car":130,Flight:220},AC={"Guest House":80,Hotel:100,Resort:140};
-// whole-rupee percentage, same rounding rules as the Python calculator
-const pct=(a,p,up)=>up?Math.ceil(a*p/100):Math.floor((a*p+50)/100);
-function cost(d,r){
-  const c=d.costs[r.cat];
-  if(!c||!d.tr.includes(r.tr)||!d.ac.includes(r.ac))return null;
-  const cp=r.city.toLowerCase()===d.n.toLowerCase()?10:CITY[r.city];
-  const t=pct(pct(c[0],cp),TR[r.tr])*r.n,rooms=Math.ceil(r.n/d.cap);
-  const acc=pct(c[1],AC[r.ac])*rooms*r.nights,pd=r.n*r.days;
-  const food=c[2]*pd,act=c[3]*pd,misc=c[4]*pd,sub=t+acc+food+act+misc,em=pct(sub,10,true),total=sub+em;
-  return{t,rooms,acc,food,act,misc,sub,em,total,pp:Math.ceil(total/r.n)};
-}
-const total=r=>{const d=D.find(x=>x.n===r.dest),c=d&&cost(d,r);return c?c.total:null};
-const wr=(r,o)=>Object.assign({},r,o);
-const check=(t,b)=>{const x=b-t;return x>0?["Within Budget",x]:x==0?["Exactly Within Budget",0]:["Over Budget",x]};
-function alts(r){
-  const o={maxN:null,dur:null};
-  for(let n=r.n;n>=1;n--){const t=total(wr(r,{n}));if(t!=null&&t<=r.budget){o.maxN=n;break}}
-  const gap=r.days-r.nights;
-  for(let dd=r.days;dd>=1;dd--){const nn=Math.max(0,dd-gap),t=total(wr(r,{days:dd,nights:nn}));if(t!=null&&t<=r.budget){o.dur=[dd,nn];break}}
-  o.dests=D.filter(d=>d.n!==r.dest).map(d=>({n:d.n,t:total(wr(r,{dest:d.n}))})).filter(x=>x.t!=null&&x.t<=r.budget).sort((a,b)=>a.t-b.t);
-  return o;
-}
-//--DOM--
-const $=id=>document.getElementById(id),fmt=n=>(n<0?"-":"")+"PKR "+Math.abs(n).toLocaleString("en-US");
-const opt=(a,s)=>a.map(x=>`<option${x===s?" selected":""}>${x}</option>`).join("");
-const EX={bud1:60000,trv:2,city:"Rawalpindi",days:3,nights:2,dest:"Murree"};
-$("trip").innerHTML=`<div class="layout"><aside class="card">
-<div class="head"><h2>Trip details</h2><div><button class="ghost" id="ex">Example</button><button class="ghost" id="clr">Clear</button></div></div>
-<p class="small">Sample values are loaded so you can see a result straight away. Change anything and the result updates instantly.</p>
-<div class="sec">TRIP BASICS</div>
-<label>Budget (PKR)<input id="bud1" type="number" inputmode="numeric"></label>
-<div class="two"><label>Travellers<input id="trv" type="number"></label><label>Departure city<select id="city">${opt(Object.keys(CITY),"Rawalpindi")}</select></label></div>
-<div class="two"><label>Days<input id="days" type="number"></label><label>Nights<input id="nights" type="number"></label></div>
-<div class="sec">DESTINATION AND PREFERENCES</div>
-<label>Destination<select id="dest">${opt(D.map(d=>d.n),"Murree")}</select></label>
-<label>Travel category<select id="cat"></select></label>
-<div class="two"><label>Transport<select id="tr"></select></label><label>Accommodation<select id="ac"></select></label></div>
-</aside><div id="out"></div></div>`;
-function sync(force){
-  const d=D.find(x=>x.n===$("dest").value);
-  const set=(id,list,def)=>{const old=force?"":$(id).value;$(id).innerHTML=opt(list,list.includes(old)?old:def)};
-  set("cat",Object.keys(d.costs),"Standard");set("tr",d.tr,"Bus");set("ac",d.ac,"Hotel");
-}
-function fill(){for(const k in EX)$(k).value=EX[k];sync(true);run()}
-function num(s,l,lo,hi){
-  s=String(s).trim();
-  if(s==="")throw l+" is required.";
-  if(!/^-?\d+$/.test(s))throw l+" must be a whole number.";
-  const x=+s;
-  if(x<lo)throw l+(lo?" must be at least "+lo+".":" cannot be negative.");
-  if(x>hi)throw l+" cannot be more than "+hi.toLocaleString("en-US")+".";
-  return x;
-}
-function readReq(){
-  const v=id=>$(id).value,days=num(v("days"),"Days",1,30),nights=num(v("nights"),"Nights",0,30);
-  if(nights>days)throw "Nights ("+nights+") cannot be greater than days ("+days+").";
-  return{budget:num(v("bud1"),"Budget",1,1e9),n:num(v("trv"),"Travellers",1,50),days,nights,city:v("city"),cat:v("cat"),tr:v("tr"),ac:v("ac"),dest:v("dest")};
-}
-const COLORS=["#01411c","#2e8b57","#8fc9a3","#e3b341","#d9822b","#8b98a5"];
-function run(){
-  const o=$("out");
-  try{
-    const r=readReq(),c=cost(D.find(x=>x.n===r.dest),r),[st,df]=check(c.total,r.budget);
-    const cls=df<0?"bad":df==0?"warn":"ok",used=Math.round(c.total*100/r.budget);
-    const parts=[["Transportation",c.t],["Accommodation ("+c.rooms+" room(s))",c.acc],["Food",c.food],["Activities",c.act],["Miscellaneous",c.misc],["Emergency allowance (10%)",c.em]];
-    let h=`<div class="card"><div class="head"><h2>${r.dest} · ${r.n} traveller(s) · ${r.days} day(s) / ${r.nights} night(s)</h2><span class="chip ${cls}">${st}</span></div>
-    <div class="tiles"><div class="tile"><b>${fmt(c.total)}</b><span>Total estimated cost</span></div><div class="tile"><b>${fmt(c.pp)}</b><span>Cost per person</span></div><div class="tile"><b>${fmt(r.budget)}</b><span>Available budget</span></div><div class="tile"><b class="${cls}">${fmt(Math.abs(df))}</b><span>${df<0?"Shortage":"Remaining"}</span></div></div>
-    <div class="lbl"><span>Budget used</span><span class="${cls}">${used}%</span></div>
-    <div class="prog"><i style="width:${Math.min(100,used)}%;background:${df<0?"var(--bad)":"var(--ok)"}"></i></div>
-    <div class="lbl"><span>Where the money goes</span></div>
-    <div class="bar">${parts.map((p,i)=>`<i title="${p[0]}" style="width:${p[1]*100/c.total}%;background:${COLORS[i]}"></i>`).join("")}</div>
-    <div class="scroll"><table><tr><th>ITEM</th><th class="r">AMOUNT</th></tr>${parts.map((p,i)=>`<tr><td><span class="dot" style="background:${COLORS[i]}"></span>${p[0]}</td><td class="r">${fmt(p[1])}</td></tr>`).join("")}<tr class="tot"><td>Total estimated cost</td><td class="r">${fmt(c.total)}</td></tr></table></div>`;
-    if(df<0){
-      const a=alts(r);
-      h+=`<h3>Calculated alternatives</h3><div class="alts">
-      <div class="alt"><h4>💰 Increase budget</h4><p>Raise it to ${fmt(c.total)} (extra ${fmt(-df)}).</p></div>
-      <div class="alt"><h4>👥 Fewer travellers</h4><p>${a.maxN?"Travel with at most "+a.maxN+" traveller(s).":"Not enough for even one traveller."}</p></div>
-      <div class="alt"><h4>📅 Shorter trip</h4><p>${a.dur?a.dur[0]+" day(s) and "+a.dur[1]+" night(s) fit the budget.":"Even a 1-day trip is unaffordable here."}</p></div>
-      <div class="alt"><h4>📍 Other destinations</h4><p>${a.dests.length?a.dests.map(x=>x.n+" ("+fmt(x.t)+")").join(", "):"None fit with these settings."}</p></div></div>`;
-    }
-    o.innerHTML=h+"</div>";
-  }catch(e){o.innerHTML=`<div class="card"><p class="hint">${e}</p></div>`}
-}
-$("trip").addEventListener("input",e=>{if(e.target.id==="dest")sync();run()});
-$("ex").onclick=fill;
-$("clr").onclick=()=>{["bud1","trv","days","nights"].forEach(k=>$(k).value="");run()};
-fill();
-
-const SAV=["Emergency Savings","Investments & Savings"];
-const TYPES={"Home & Kitchen":[["Grocery",20000,25000],["Electricity",10000,8000],["Gas",5000,4000],["Water",2000,2000],["Internet",2000,2000],["Rent",0,0],["Kitchen Supplies",0,0],["Medical Expenses",3000,0],["Transportation",5000,6000],["Emergency Savings",5000,5000],["Other Expenses",0,0]],
-"Personal Finance":[["Cosmetics & Personal Care",3000,2500],["Fitness & Gym",4000,4000],["Health & Medical",5000,3000],["Shopping",8000,12000],["Clothing",6000,5000],["Food & Restaurants",10000,9000],["Transportation",5000,5500],["Education",7000,7000],["Entertainment",4000,3000],["Investments & Savings",8000,8000],["Other Expenses",0,0]]};
-let rows=[];
-$("bud").innerHTML=`<div class="card"><div class="head"><h2>Monthly budget</h2></div>
-<p class="small">Sample amounts are loaded. Change any planned or actual amount and the summary updates instantly.</p>
-<div class="two"><label>Budget type<select id="typ">${opt(Object.keys(TYPES),"Home & Kitchen")}</select></label>
-<label>Total monthly amount (PKR)<input id="mtot" type="number" min="1" value="60000"></label></div>
-<div id="sum"></div><div class="scroll"><table id="bt"></table></div></div>`;
-function load(){
-  rows=TYPES[$("typ").value].map(x=>x.slice());
-  $("bt").innerHTML="<tr><th>CATEGORY</th><th>PLANNED</th><th>ACTUAL</th><th class='r'>DIFFERENCE</th><th>USED</th><th>STATUS</th></tr>"+rows.map((r,i)=>`<tr><td>${r[0]}</td><td><input type="number" min="0" data-i="${i}" data-k="1" value="${r[1]}"></td><td><input type="number" min="0" data-i="${i}" data-k="2" value="${r[2]}"></td><td class="r" id="d${i}"></td><td style="min-width:90px"><div class="prog"><i id="p${i}"></i></div></td><td id="s${i}"></td></tr>`).join("");
-  sum();
-}
-function sum(){
-  const tot=Math.round(+$("mtot").value);
-  if(!(tot>0)){$("sum").innerHTML='<p class="hint">Monthly amount must be greater than zero.</p>';return}
-  let P=0,A=0,sv=0,over=[];
-  rows.forEach((r,i)=>{
-    P+=r[1];A+=r[2];
-    const isS=SAV.includes(r[0]),st=isS?(r[2]>0?"Saved":"OK"):(r[2]>r[1]?"Overspent":"OK");
-    if(isS)sv+=r[2];
-    if(st=="Overspent")over.push(r[0]+" (+"+fmt(r[2]-r[1])+")");
-    $("d"+i).textContent=fmt(r[1]-r[2]);$("s"+i).textContent=st;$("s"+i).className=st=="Overspent"?"bad":st=="Saved"?"ok":"";
-    const w=r[1]>0?Math.min(100,r[2]*100/r[1]):(r[2]>0?100:0);
-    $("p"+i).style.width=w+"%";$("p"+i).style.background=st=="Overspent"?"var(--bad)":"var(--ok)";
-  });
-  const rem=tot-A,save=Math.max(0,rem)+sv,sc=rem<0||over.length?"bad":"ok";
-  $("sum").innerHTML=`<div class="tiles"><div class="tile"><b>${fmt(P)}</b><span>Total planned</span></div><div class="tile"><b>${fmt(A)}</b><span>Total actual</span></div><div class="tile"><b class="${rem<0?"bad":"ok"}">${fmt(rem)}</b><span>Remaining balance</span></div><div class="tile"><b>${fmt(save)}</b><span>Savings (${(save*100/tot).toFixed(1)}%)</span></div><div class="tile"><b>${fmt(tot-P)}</b><span>Unallocated</span></div></div>
-  <p><span class="chip ${sc}">${over.length?"Overspent: "+over.join(", "):A>tot?"Over the monthly amount":"No category is overspent"}</span>${P>tot?' <span class="chip warn">Planned amounts exceed the monthly amount</span>':""}</p>`;
-}
-$("typ").onchange=load;$("mtot").oninput=sum;
-$("bt").addEventListener("input",e=>{const t=e.target;rows[t.dataset.i][t.dataset.k]=Math.max(0,Math.round(+t.value||0));sum()});
-load();
-$("b1").onclick=()=>{$("trip").hidden=false;$("bud").hidden=true;$("b1").className="on";$("b2").className=""};
-$("b2").onclick=()=>{$("trip").hidden=true;$("bud").hidden=false;$("b2").className="on";$("b1").className=""};
-</script>
+<footer id="developer"></footer>
+<script src="planner-data.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="pdf-download.js"></script>
+<script src="planner.js"></script>
+<script src="budget.js"></script>
+<script src="reports.js"></script>
 </body>
 </html>
+
